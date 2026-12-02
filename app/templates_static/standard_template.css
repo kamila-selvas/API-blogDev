@@ -1,0 +1,116 @@
+:root {
+  --primary-color: #1b4332;
+  --primary-hover: #2d6a4f;
+  --secondary-color: #52b788;
+  --bg-color: #f8f9fa;
+  --card-bg: #ffffff;
+  --text-main: #212529;
+  --text-muted: #6c757d;
+  --border-color: #e9ecef;
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-family);
+  line-height: 1.7;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  padding: 0 1rem;
+}
+.container {
+  max-width: 860px;
+  margin: 2.5rem auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+  overflow: hidden;
+}
+header.site-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+  color: #ffffff;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+header.site-header h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+header.site-header p.subtitle {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+.article-container {
+  padding: 2.5rem 2rem;
+}
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background-color: #e8f5e9;
+  color: var(--primary-color);
+}
+.featured-image-box {
+  margin-bottom: 2rem;
+  border-radius: 8px;
+  overflow: hidden;
+  max-height: 420px;
+}
+.featured-image-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.article-content {
+  font-size: 1.125rem;
+  color: #2b2d42;
+  line-height: 1.8;
+}
+.article-content h2, .article-content h3 {
+  color: var(--primary-color);
+  margin-top: 1.8rem;
+  margin-bottom: 0.8rem;
+}
+.article-content p {
+  margin-bottom: 1.25rem;
+}
+.article-content pre {
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 1.25rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+.article-content blockquote {
+  border-left: 4px solid var(--secondary-color);
+  padding-left: 1rem;
+  font-style: italic;
+  color: #495057;
+  margin: 1.5rem 0;
+}
+footer.site-footer {
+  border-top: 1px solid var(--border-color);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: #fdfdfd;
+}

@@ -1,0 +1,22 @@
+# Entorno y secretos
+.env
+.venv/
+venv/
+
+# Python y caché
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Bases de datos locales y archivos temporales
+*.db
+*.sqlite
+*.sqlite3
+resultado.txt
+diagnostico_neon.py
+limpiar_neon.py
+probar_neon.py
+
+# Excluido por solicitud expresa
+README.md
