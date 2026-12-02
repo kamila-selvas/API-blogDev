@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import cmsData from '../data/cms-export.json';
+
+const sitio = cmsData.sitio || {};
+const cfg = sitio.configuracion || {};
+const autora = cfg.autora || 'Kamila Selvas';
+const categorias = cmsData.categorias || [];
+const publicaciones = [...(cmsData.publicaciones || [])].sort((a, b) => {
+  const da = new Date(a.published_at || a.created_at || 0).getTime();
+  const db = new Date(b.published_at || b.created_at || 0).getTime();
+  return db - da;
+});
+const catMap = new Map(categorias.map((c) => [c.categoria_id, c]));
+
+function formatearFecha(iso?: string | null) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('es-MX', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC'
+  });
+}
+---
+<Layout
+  title={`Blog — ${autora}`}
+  description={`Todas las publicaciones publicadas en ${sitio.nombre || 'BlogDev'}.`}
+  canonicalPath="blog.html"
+  activeNav="blog"
+  pageSlug="blog"
+>
+  <section class="hero" style="padding: 52px 0 28px;">
+    <div class="wrap" style="display:block;">
+      <span class="eyebrow">Archivo completo</span>
+      <h1 style="margin-top:8px;">Blog</h1>
+      <p class="bio">Artículos y apuntes reales publicados desde el CMS.</p>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top: 28px;">
+    <div class="wrap">
+      {categorias.length > 0 && (
+        <div class="filter-bar" role="group" aria-label="Filtrar por categoría">
+          <button type="button" class="filter-pill is-active" data-cat="todas">Todas ({publicaciones.length})</button>
+          {categorias.map((cat) => {
+            const count = publicaciones.filter((p) => p.categoria_id === cat.categoria_id).length;
+            return (
+              <button type="button" class="filter-pill" data-cat={String(cat.categoria_id)}>
+                {cat.nombre} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {publicaciones.length === 0 ? (
+        <div class="empty-state">No hay artículos publicados todavía.</div>
+      ) : (
+        <div class="posts-grid" id="posts-grid">
+          {publicaciones.map((pub) => {
+            const cat = catMap.get(pub.categoria_id);
+            return (
+              <a class="card" href={`./${pub.slug}.html`} data-cat-id={String(pub.categoria_id || '')}>
+                <div class="card-thumb">
+                  {pub.imagen_url ? (
+                    <img src={pub.imagen_url} alt={pub.titulo} loading="lazy" />
+                  ) : (
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                      <rect x="10" y="12" width="44" height="40" rx="8" stroke="#6E5B92" stroke-width="2.5" />
+                      <path d="M22 28l-6 4 6 4M42 28l6 4-6 4M35 23l-6 18" stroke="#6E5B92" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                  )}
+                </div>
+                <div class="card-body">
+                  {cat && <span class="tag">{cat.nombre}</span>}
+                  <h3>{pub.titulo}</h3>
+                  {pub.resumen && <p>{pub.resumen}</p>}
+                  <span class="meta-date">{formatearFecha(pub.published_at || pub.created_at)}</span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('.filter-pill');
+    const cards = document.querySelectorAll('#posts-grid .card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-cat');
+        buttons.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        cards.forEach((card) => {
+          const catId = card.getAttribute('data-cat-id');
+          card.style.display = selected === 'todas' || catId === selected ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</Layout>

@@ -1,0 +1,95 @@
+---
+import '../styles/global.css';
+import cmsData from '../data/cms-export.json';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  activeNav?: 'inicio' | 'blog' | 'redes';
+  articleSchema?: Record<string, unknown> | null;
+  pageSlug?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '',
+  activeNav = 'inicio',
+  articleSchema = null,
+  pageSlug = 'inicio'
+} = Astro.props;
+
+const sitio = cmsData.sitio || {};
+const cfg = sitio.configuracion || {};
+const autora = cfg.autora || 'Kamila Selvas';
+const accent = cfg.color_acento || '#6E5B92';
+const siteUrl = (sitio.url_destino || 'https://kamila-selvas.github.io').replace(/\/$/, '');
+const canonicalUrl = `${siteUrl}/${canonicalPath.replace(/^\//, '')}`;
+const api3Url = cmsData.meta?.api3_public_url || '';
+const sitioId = sitio.sitio_id || 1;
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalUrl} />
+  <meta property="og:type" content={articleSchema ? 'article' : 'website'} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style is:inline define:vars={{ accent }}>
+    :root { --accent: var(--accent); }
+  </style>
+  {articleSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  )}
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./index.html">{autora}</a>
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="./index.html#inicio" class={activeNav === 'inicio' ? 'active' : ''}>Inicio</a></li>
+          <li><a href="./blog.html" class={activeNav === 'blog' ? 'active' : ''}>Blog</a></li>
+          <li><a href="./index.html#ultimo-post">Último post</a></li>
+          <li><a href="./index.html#redes" class={activeNav === 'redes' ? 'active' : ''}>Redes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© {new Date().getFullYear()} {autora} · {sitio.nombre || 'DevBlog'}</span>
+      <span>Generado con Astro SSG · Plantilla {cmsData.plantilla?.nombre || 'Estándar'}</span>
+    </div>
+  </footer>
+
+  {api3Url && (
+    <script is:inline define:vars={{ api3Url, sitioId, pageSlug }}>
+      try {
+        fetch(api3Url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: 'mutation Registrar($sitioId: Int!, $ruta: String!, $fuente: String) { registrarVisita(sitioId: $sitioId, ruta: $ruta, fuente: $fuente) { ok } }',
+            variables: { sitioId, ruta: pageSlug, fuente: document.referrer || 'directo' }
+          })
+        }).catch(() => {});
+      } catch (_) {}
+    </script>
+  )}
+</body>
+</html>

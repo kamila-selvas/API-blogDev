@@ -1,0 +1,16 @@
+{
+  "name": "cms-builder-api",
+  "version": "1.0.0",
+  "description": "API 2 del CMS: Generador estático con Astro SSG y despliegue, conectado a API 1 (cms-core-api)",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "astro:build": "astro build --root astro-template"
+  },
+  "dependencies": {
+    "astro": "^5.7.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

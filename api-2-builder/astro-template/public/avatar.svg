@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Kamila Selvas">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EFEBF6"/>
+      <stop offset="100%" stop-color="#D7CBEB"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="90" fill="url(#bgGrad)"/>
+  <circle cx="90" cy="68" r="32" fill="#6E5B92"/>
+  <path d="M36 156c6-30 28-46 54-46s48 16 54 46" fill="#6E5B92"/>
+  <text x="90" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="600" fill="#FFFFFF">KS</text>
+</svg>

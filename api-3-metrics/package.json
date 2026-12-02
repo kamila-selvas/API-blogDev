@@ -1,0 +1,15 @@
+{
+  "name": "cms-metrics-api",
+  "version": "1.0.0",
+  "description": "API 3 del CMS: Servicio GraphQL de métricas (GA4 / Search Console / eventos reales), conectado a API 1",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "graphql": "^16.10.0"
+  }
+}

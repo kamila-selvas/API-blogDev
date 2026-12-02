@@ -1,0 +1,77 @@
+---
+import Layout from '../layouts/Layout.astro';
+import cmsData from '../data/cms-export.json';
+
+export function getStaticPaths() {
+  const publicaciones = cmsData.publicaciones || [];
+  return publicaciones.map((pub) => ({
+    params: { slug: pub.slug },
+    props: { pub }
+  }));
+}
+
+const { pub } = Astro.props;
+const sitio = cmsData.sitio || {};
+const cfg = sitio.configuracion || {};
+const autora = cfg.autora || 'Kamila Selvas';
+const categorias = cmsData.categorias || [];
+const categoria = categorias.find((c) => c.categoria_id === pub.categoria_id) || null;
+const siteUrl = (sitio.url_destino || 'https://kamila-selvas.github.io').replace(/\/$/, '');
+
+const fechaPublicacion = pub.published_at || pub.created_at;
+const fechaLegible = fechaPublicacion
+  ? new Date(fechaPublicacion).toLocaleDateString('es-MX', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC'
+    })
+  : '';
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: pub.titulo,
+  description: pub.resumen || pub.titulo,
+  datePublished: fechaPublicacion,
+  author: {
+    '@type': 'Person',
+    name: autora
+  },
+  url: `${siteUrl}/${pub.slug}.html`
+};
+---
+<Layout
+  title={`${pub.titulo} — ${autora}`}
+  description={pub.resumen || pub.titulo}
+  canonicalPath={`${pub.slug}.html`}
+  activeNav="blog"
+  articleSchema={articleSchema}
+  pageSlug={pub.slug}
+>
+  <article class="wrap-narrow">
+    <header class="article-header">
+      <p style="margin:0 0 12px;"><a href="./blog.html">← Volver al blog</a></p>
+      {categoria && <span class="tag">{categoria.nombre}</span>}
+      <h1>{pub.titulo}</h1>
+      {pub.resumen && <p class="article-summary">{pub.resumen}</p>}
+      <div class="meta-date">
+        Publicado el {fechaLegible} · Por {autora}
+      </div>
+      {pub.imagen_url && (
+        <img
+          src={pub.imagen_url}
+          alt={pub.titulo}
+          style="margin-top:20px; border-radius:10px; border:1px solid var(--border); width:100%; max-height:360px; object-fit:cover;"
+        />
+      )}
+    </header>
+
+    <div class="article-body" set:html={pub.contenido} />
+
+    <div style="margin-top:44px; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <a href="./blog.html">← Ver todas las publicaciones</a>
+      <a href="./index.html">Ir al inicio</a>
+    </div>
+  </article>
+</Layout>

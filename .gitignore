@@ -1,5 +1,6 @@
 # Entorno y secretos
 .env
+**/.env
 .venv/
 venv/
 
@@ -8,6 +9,17 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 *.egg-info/
+
+# Node y Astro
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-sites/
+.astro/
+**/.astro/
+data/
+**/data/
 
 # Bases de datos locales y archivos temporales
 *.db
@@ -18,5 +30,6 @@ diagnostico_neon.py
 limpiar_neon.py
 probar_neon.py
 
-# Excluido por solicitud expresa
+# Excluidos
 README.md
+**/README.md
