@@ -19,9 +19,11 @@ export function crearApp(overrides = {}) {
   const storePath =
     overrides.storePath !== undefined
       ? overrides.storePath
-      : process.env.STORE_PATH
-        ? path.resolve(ROOT_DIR, process.env.STORE_PATH)
-        : path.join(ROOT_DIR, 'data', 'metrics-store.json');
+      : process.env.VERCEL
+        ? '/tmp/metrics-store.json'
+        : process.env.STORE_PATH
+          ? path.resolve(ROOT_DIR, process.env.STORE_PATH)
+          : path.join(ROOT_DIR, 'data', 'metrics-store.json');
 
   const store = new MetricsStore(storePath);
   const rootValue = crearRootValue(store, serviceKey);

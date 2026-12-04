@@ -57,6 +57,6 @@ export function cargarConfig(overrides = {}) {
     githubAutoPush: autoPushRaw.toLowerCase() !== 'false',
     githubToken: overrides.githubToken ?? leer('GITHUB_TOKEN', ''),
     astroTemplateDir: overrides.astroTemplateDir ?? path.join(ROOT_DIR, 'astro-template'),
-    outputRootDir: overrides.outputRootDir ?? path.join(ROOT_DIR, 'dist-sites')
+    outputRootDir: overrides.outputRootDir ?? (process.env.VERCEL ? '/tmp/dist-sites' : path.join(ROOT_DIR, 'dist-sites'))
   };
 }

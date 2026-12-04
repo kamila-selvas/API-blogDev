@@ -14,6 +14,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { build as astroBuild } from 'astro';
 import { generarArchivosSeo } from './seoFiles.js';
+import { renderizarSitioServerless } from './serverlessRender.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -181,24 +182,26 @@ export function ejecutarGeneracionSitio({ despliegue_id, sitio_id, motivo }, con
         }
       };
 
-      // 2. Escribir datos en astro-template/src/data/cms-export.json
-      const dataFilePath = path.join(config.astroTemplateDir, 'src', 'data', 'cms-export.json');
-      await fs.mkdir(path.dirname(dataFilePath), { recursive: true });
-      await fs.writeFile(dataFilePath, JSON.stringify(datosParaAstro, null, 2), 'utf-8');
-
-      // 3. Compilar con Astro SSG real
-      const astroDistDir = path.join(config.astroTemplateDir, 'dist');
-      await fs.rm(astroDistDir, { recursive: true, force: true });
-      await astroBuild({
-        root: config.astroTemplateDir,
-        logLevel: 'silent'
-      });
-
-      // 4. Copiar resultado a dist-sites/{slug}/ y añadir archivos SEO
+      // 2. Compilar sitio estático (Astro SSG en servidor tradicional; renderizador ligero en Vercel)
       const destDir = path.join(config.outputRootDir, sitioSlug);
       await fs.rm(destDir, { recursive: true, force: true });
       await fs.mkdir(destDir, { recursive: true });
-      await fs.cp(astroDistDir, destDir, { recursive: true });
+
+      if (process.env.VERCEL) {
+        await renderizarSitioServerless(destDir, datosParaAstro, config.astroTemplateDir);
+      } else {
+        const dataFilePath = path.join(config.astroTemplateDir, 'src', 'data', 'cms-export.json');
+        await fs.mkdir(path.dirname(dataFilePath), { recursive: true });
+        await fs.writeFile(dataFilePath, JSON.stringify(datosParaAstro, null, 2), 'utf-8');
+
+        const astroDistDir = path.join(config.astroTemplateDir, 'dist');
+        await fs.rm(astroDistDir, { recursive: true, force: true });
+        await astroBuild({
+          root: config.astroTemplateDir,
+          logLevel: 'silent'
+        });
+        await fs.cp(astroDistDir, destDir, { recursive: true });
+      }
       await generarArchivosSeo(destDir, datosParaAstro);
 
       const archivos = await fs.readdir(destDir);

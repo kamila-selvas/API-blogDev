@@ -10,8 +10,11 @@
 import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
+import path from 'node:path';
 import { cargarConfig } from './config.js';
 import { ejecutarGeneracionSitio } from './builder.js';
+import { renderizarSitioServerless } from './serverlessRender.js';
+import { generarArchivosSeo } from './seoFiles.js';
 
 export function crearApp(overrides = {}) {
   const config = cargarConfig(overrides);
@@ -63,8 +66,8 @@ export function crearApp(overrides = {}) {
       registroTrabajos
     );
 
-    // En modo normal responde 202 de inmediato para no superar el timeout de 5s de API 1
-    if (req.query.sync === 'true') {
+    // En Vercel serverless esperamos la ejecución ligera antes de responder para que el callback complete
+    if (req.query.sync === 'true' || process.env.VERCEL) {
       const resultado = await promesaTrabajo;
       return res.status(202).json(resultado);
     }
@@ -92,8 +95,29 @@ export function crearApp(overrides = {}) {
     return res.status(200).json(trabajo);
   });
 
-  // Servir sitios compilados por Astro en /preview/{slug}/
+  // Servir sitios compilados en /preview/{slug}/ (con reconstrucción bajo demanda en Vercel si /tmp está frío)
   fs.mkdirSync(config.outputRootDir, { recursive: true });
+  app.use('/preview/:slug', async (req, _res, next) => {
+    try {
+      const slug = req.params.slug;
+      const destDir = path.join(config.outputRootDir, slug);
+      if (process.env.VERCEL && !fs.existsSync(path.join(destDir, 'index.html'))) {
+        const sitioId = slug === 'landing' ? 2 : 1;
+        const r = await fetch(`${config.api1Url}/api/v1/exportacion/sitios/${sitioId}`, {
+          headers: { 'X-Service-Key': config.serviceKey }
+        });
+        if (r.ok) {
+          const datos = await r.json();
+          fs.mkdirSync(destDir, { recursive: true });
+          await renderizarSitioServerless(destDir, { ...datos, meta: { api3_public_url: config.api3PublicUrl } }, config.astroTemplateDir);
+          await generarArchivosSeo(destDir, datos);
+        }
+      }
+    } catch {
+      // Continuar a static middleware
+    }
+    next();
+  });
   app.use('/preview', express.static(config.outputRootDir, { index: 'index.html' }));
 
   return { app, config, registroTrabajos };
