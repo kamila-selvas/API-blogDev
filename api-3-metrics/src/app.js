@@ -40,6 +40,42 @@ export function crearApp(overrides = {}) {
     });
   });
 
+  app.get(['/', '/graphql'], (_req, res) => {
+    res.status(200).type('html').send(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API 3 — Servicio de Métricas GraphQL</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #F3F4EF; color: #1E2321; margin: 0; padding: 40px 20px; }
+    .card { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #DCE0D6; border-radius: 12px; padding: 28px; }
+    .badge { display: inline-block; background: #EFEBF6; color: #6E5B92; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+    h1 { margin: 12px 0 8px; font-size: 24px; }
+    p { color: #5B6560; line-height: 1.6; }
+    pre { background: #1E2321; color: #F3F4EF; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    code { font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">GraphQL · ONLINE</span>
+    <h1>API 3 — Métricas para Sitios Estáticos (cms-metrics-api)</h1>
+    <p>Este endpoint recibe consultas y mutaciones GraphQL mediante <strong>POST /graphql</strong> (usado por API 1 y los sitios estáticos).</p>
+    <p><strong>Health check:</strong> <a href="/health">/health</a></p>
+    <pre><code>type Query {
+  metricas(sitioId: Int!, fechaInicio: String, fechaFin: String): MetricasSitio
+}
+
+type Mutation {
+  registrarVisita(sitioId: Int!, ruta: String!, usuarioHash: String, duracionSegundos: Float, fuente: String, fecha: String): ResultadoRegistro!
+  registrarSearchConsole(sitioId: Int!, impresiones: Int!, clics: Int!, posicionMedia: Float!, fecha: String): ResultadoRegistro!
+}</code></pre>
+  </div>
+</body>
+</html>`);
+  });
+
   app.post('/graphql', async (req, res) => {
     const { query, variables, operationName } = req.body || {};
     if (!query || typeof query !== 'string') {
