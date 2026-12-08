@@ -21,18 +21,26 @@ engine_kwargs = {
     "future": True
 }
 
-if settings.DATABASE_URL.startswith("sqlite"):
+_db_url = settings.DATABASE_URL
+if _db_url.startswith("postgresql+psycopg://"):
+    _db_url = _db_url.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
+elif _db_url.startswith("postgres://"):
+    _db_url = _db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif _db_url.startswith("postgresql://"):
+    _db_url = _db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+
+if _db_url.startswith("sqlite"):
     connect_args["check_same_thread"] = False
     engine_kwargs["connect_args"] = connect_args
 else:
     # Configuración de pool robusta para PostgreSQL (ej. Neon serverless)
     engine_kwargs.update({
         "pool_pre_ping": True,
-        "pool_size": 10,
-        "max_overflow": 20
+        "pool_size": 5,
+        "max_overflow": 10
     })
 
-engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
+engine = create_engine(_db_url, **engine_kwargs)
 
 
 # Requisito explícito: Activar claves foráneas en SQLite durante pruebas y desarrollo local

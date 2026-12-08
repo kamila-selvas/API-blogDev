@@ -47,7 +47,7 @@ class Settings(BaseSettings):
         default="http://localhost:3003/graphql",
         description="URL del endpoint GraphQL de la API 3 (Métricas GA4 / Search Console)"
     )
-    EXTERNAL_API_TIMEOUT_SECONDS: float = 5.0
+    EXTERNAL_API_TIMEOUT_SECONDS: float = 20.0
 
     # CORS
     CORS_ORIGINS: List[str] = ["*"]

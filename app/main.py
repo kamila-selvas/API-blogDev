@@ -6,6 +6,7 @@ rutas de la API y ciclo de vida (sembrado inicial y tarea de purga en segundo pl
 import asyncio
 from contextlib import asynccontextmanager
 import logging
+import os
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -56,6 +57,10 @@ async def _tarea_periodica_purga_tokens():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Ciclo de vida de la aplicación: inicialización de BD y tareas en segundo plano."""
+    if os.environ.get("VERCEL"):
+        yield
+        return
+
     logger.info("Iniciando cms-core-api: Verificando tablas de base de datos...")
     Base.metadata.create_all(bind=engine)
 
